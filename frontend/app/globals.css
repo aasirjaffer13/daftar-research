@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-ink-900 font-sans text-paper-200;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif;
+  }
+
+  ::selection {
+    background: rgba(176, 141, 100, 0.35);
+  }
+
+  /* Warm, restrained scrollbars — no neon, no glass. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3a362c transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #3a362c;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4e493d;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* Ivory content surface used by cards and panels. */
+  .surface {
+    @apply rounded-lg border border-paper-300 bg-paper-100 text-ink-900 shadow-card;
+  }
+
+  .page-title {
+    @apply font-serif text-2xl font-semibold tracking-tight text-paper-50;
+  }
+
+  .page-subtitle {
+    @apply text-sm text-paper-500;
+  }
+
+  /* Quoted evidence passages — set like a manuscript margin note. */
+  .evidence {
+    @apply border-l-2 border-manuscript-400 bg-manuscript-600/10 px-3 py-2 font-serif text-sm italic text-paper-200;
+  }
+
+  .prose-daftar p {
+    @apply mb-3 leading-relaxed;
+  }
+
+  .prose-daftar ul {
+    @apply mb-3 list-disc space-y-1 pl-5;
+  }
+
+  .prose-daftar ol {
+    @apply mb-3 list-decimal space-y-1 pl-5;
+  }
+
+  .prose-daftar h1,
+  .prose-daftar h2,
+  .prose-daftar h3 {
+    @apply mb-2 mt-4 font-serif font-semibold text-paper-50;
+  }
+
+  .prose-daftar a {
+    @apply text-manuscript-300 underline underline-offset-2 hover:text-manuscript-400;
+  }
+
+  .prose-daftar code {
+    @apply rounded bg-ink-800 px-1 py-0.5 font-mono text-xs text-paper-200;
+  }
+
+  .prose-daftar pre {
+    @apply mb-3 overflow-x-auto rounded-md bg-ink-950 p-3 font-mono text-xs leading-relaxed text-paper-200;
+  }
+
+  .prose-daftar blockquote {
+    @apply mb-3 border-l-2 border-manuscript-500 pl-3 italic text-paper-300;
+  }
+
+  .prose-daftar table {
+    @apply mb-3 w-full border-collapse text-sm;
+  }
+
+  .prose-daftar th,
+  .prose-daftar td {
+    @apply border border-ink-600 px-2 py-1 text-left;
+  }
+
+  .prose-daftar th {
+    @apply bg-ink-800 font-medium text-paper-100;
+  }
+
+  .prose-daftar hr {
+    @apply my-4 border-ink-700;
+  }
+}

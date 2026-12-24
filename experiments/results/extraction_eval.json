@@ -1,0 +1,335 @@
+{
+  "experiment": "extraction_eval",
+  "title": "Extraction evaluation: lexicon extractors vs SciERC NER and a hand-labelled limitation gold set",
+  "generated_at": "2026-12-24T03:30:01+00:00",
+  "dataset": {
+    "name": "SciERC test (NER) + hand-labelled limitation gold set",
+    "scierc_source": "https://nlp.cs.washington.edu/sciIE/data/sciERC_processed.tar.gz",
+    "scierc_sha256": "bce752fb7ebe4acf570937d76ffb27c239cfc907e477a69075dc7082d0e72e9b",
+    "scierc_sentences": 551,
+    "gold_sentences": 71,
+    "gold_papers": "DPR, RAG, BEIR, SimCSE, Contriever, T5, ColBERT (real arXiv PDFs ingested by DAFTAR)",
+    "gold_sampling": "stratified - every clean sentence from discussion/conclusion sections, all future-work sentences, one broad-lexicon batch, plus a random sample of other content sentences",
+    "gold_file": "experiments/gold/limitations.jsonl"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 12,
+    "ram_gb": 15.7,
+    "gpu": {
+      "name": null,
+      "vram_gb": 0.0,
+      "cuda": null,
+      "note": "torch build has no usable CUDA device"
+    },
+    "python": "3.13.7",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.13.0",
+      "sentence-transformers": "5.6.0",
+      "numpy": "2.3.5",
+      "rank-bm25": "0.2.2",
+      "PyMuPDF": "1.28.2",
+      "scikit-learn": "1.9.0",
+      "networkx": "3.6.1"
+    },
+    "device_used": "cpu"
+  },
+  "config": {
+    "name": "extraction_eval",
+    "title": "Extraction evaluation: lexicon extractors vs SciERC NER and a hand-labelled limitation gold set",
+    "dataset": {
+      "scifact_note": "not used here; see retrieval_benchmark.json"
+    },
+    "scierc": {
+      "dir": "datasets/raw/scierc",
+      "split": "test",
+      "source_url": "https://nlp.cs.washington.edu/sciIE/data/sciERC_processed.tar.gz",
+      "citation": "Luan et al. 2019 (SciERC / ScienceIE)"
+    },
+    "gold": {
+      "file": "experiments/gold/limitations.jsonl",
+      "papers": "DPR, RAG, BEIR, SimCSE, Contriever, T5, ColBERT (real arXiv PDFs ingested by DAFTAR)",
+      "sampling": "stratified - every clean sentence from discussion/conclusion sections, all future-work sentences, one broad-lexicon batch, plus a random sample of other content sentences"
+    },
+    "baseline_limitation_cues": [
+      [
+        "limitation",
+        0.85
+      ],
+      [
+        "limitations",
+        0.85
+      ],
+      [
+        "limited to",
+        0.65
+      ],
+      [
+        "drawback",
+        0.75
+      ],
+      [
+        "shortcoming",
+        0.75
+      ],
+      [
+        "fails to",
+        0.55
+      ],
+      [
+        "fail to",
+        0.45
+      ],
+      [
+        "cannot handle",
+        0.7
+      ],
+      [
+        "does not handle",
+        0.65
+      ],
+      [
+        "do not handle",
+        0.65
+      ],
+      [
+        "remains challenging",
+        0.55
+      ],
+      [
+        "we do not",
+        0.5
+      ],
+      [
+        "not addressed",
+        0.65
+      ],
+      [
+        "only considers",
+        0.6
+      ],
+      [
+        "restricted to",
+        0.55
+      ],
+      [
+        "suffer from",
+        0.5
+      ],
+      [
+        "suffers from",
+        0.5
+      ],
+      [
+        "still limited",
+        0.7
+      ],
+      [
+        "future work",
+        0.4
+      ],
+      [
+        "we leave",
+        0.45
+      ],
+      [
+        "beyond the scope",
+        0.7
+      ],
+      [
+        "not explore",
+        0.45
+      ],
+      [
+        "weakness",
+        0.7
+      ],
+      [
+        "limitations of",
+        0.8
+      ]
+    ],
+    "output": {
+      "results": "experiments/results/extraction_eval.json",
+      "report": "experiments/reports/extraction_eval.md"
+    }
+  },
+  "systems": [
+    {
+      "name": "ner_methods",
+      "label": "Extract methods (lexicon) vs SciERC Method",
+      "kind": "extraction",
+      "model": "app.extraction.lexicon.methods (catalog size 58)",
+      "dim": null,
+      "metrics": {
+        "precision": 0.3125,
+        "recall": 0.0353,
+        "f1": 0.0634,
+        "tp": 15,
+        "fp": 33,
+        "fn": 410,
+        "sentences_with_prediction": 47,
+        "sentences_total": 551
+      },
+      "notes": "Closed catalog + cue patterns matched against Method gold mentions on all 551 SciERC test sentences. Matching is normalised string containment (min 4 chars), one-to-one greedy. Recall is bounded by catalog coverage."
+    },
+    {
+      "name": "ner_datasets",
+      "label": "Extract datasets (lexicon) vs SciERC Material",
+      "kind": "extraction",
+      "model": "app.extraction.lexicon.datasets (catalog size 59)",
+      "dim": null,
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.038,
+        "f1": 0.0732,
+        "tp": 6,
+        "fp": 0,
+        "fn": 152,
+        "sentences_with_prediction": 6,
+        "sentences_total": 551
+      },
+      "notes": "Closed catalog + cue patterns matched against Material gold mentions on all 551 SciERC test sentences. Matching is normalised string containment (min 4 chars), one-to-one greedy. Recall is bounded by catalog coverage."
+    },
+    {
+      "name": "ner_metrics",
+      "label": "Extract metrics (lexicon) vs SciERC Metric",
+      "kind": "extraction",
+      "model": "app.extraction.lexicon.metrics (catalog size 34)",
+      "dim": null,
+      "metrics": {
+        "precision": 0.7917,
+        "recall": 0.2676,
+        "f1": 0.4,
+        "tp": 19,
+        "fp": 5,
+        "fn": 52,
+        "sentences_with_prediction": 21,
+        "sentences_total": 551
+      },
+      "notes": "Closed catalog + cue patterns matched against Metric gold mentions on all 551 SciERC test sentences. Matching is normalised string containment (min 4 chars), one-to-one greedy. Recall is bounded by catalog coverage."
+    },
+    {
+      "name": "ner_all",
+      "label": "All three fields combined",
+      "kind": "extraction",
+      "model": "methods + datasets + metrics lexicons",
+      "dim": null,
+      "metrics": {
+        "precision": 0.5128,
+        "recall": 0.0612,
+        "f1": 0.1093,
+        "tp": 40,
+        "fp": 38,
+        "fn": 614,
+        "sentences_total": 551
+      },
+      "notes": "Micro-aggregated over the three evaluated fields."
+    },
+    {
+      "name": "limitation_detector_baseline",
+      "label": "Limitation detector — baseline cue list (frozen)",
+      "kind": "extraction",
+      "model": "baseline_limitation_cues (24 cues, configs/extraction_eval.json)",
+      "dim": null,
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 1,
+        "fn": 8,
+        "true_negatives": 34,
+        "threshold": 0.5,
+        "gold_limitations_total": 8,
+        "gold_limitations_in_future_work_sections": 0,
+        "sampled_sentences": 71,
+        "artifacts_excluded": 28,
+        "artifacts_flagged_by_detector": 0,
+        "scorable_sentences": 43,
+        "future_work_by_design_note": "Sentences in future-work sections are excluded from the limitations field by design (they are classified as future work); gold limitations there cannot be detected.",
+        "precision_ci95": [
+          0.0,
+          0.7935
+        ],
+        "recall_ci95": [
+          0.0,
+          0.3244
+        ]
+      },
+      "notes": "The app's limitations selector (cue score + section prior ≥ threshold, future-work sections excluded) with the cue list as shipped before this evaluation."
+    },
+    {
+      "name": "limitation_detector",
+      "label": "Limitation detector — expanded cue list (in-sample)",
+      "kind": "extraction",
+      "model": "FIELD_CUES['limitations'] (32 cues, app.lexicon)",
+      "dim": null,
+      "metrics": {
+        "precision": 0.8889,
+        "recall": 1.0,
+        "f1": 0.9412,
+        "tp": 8,
+        "fp": 1,
+        "fn": 0,
+        "true_negatives": 34,
+        "threshold": 0.5,
+        "gold_limitations_total": 8,
+        "gold_limitations_in_future_work_sections": 0,
+        "sampled_sentences": 71,
+        "artifacts_excluded": 28,
+        "artifacts_flagged_by_detector": 0,
+        "scorable_sentences": 43,
+        "future_work_by_design_note": "Sentences in future-work sections are excluded from the limitations field by design (they are classified as future work); gold limitations there cannot be detected.",
+        "precision_ci95": [
+          0.565,
+          0.9801
+        ],
+        "recall_ci95": [
+          0.6756,
+          1.0
+        ]
+      },
+      "notes": "Same selector with cues added after error analysis on this gold set; in-sample and therefore optimistic. See the report's disclosure note."
+    }
+  ],
+  "headline_metrics": [
+    {
+      "metric": "F1",
+      "label": "F1",
+      "higher_is_better": true,
+      "best_system": "limitation_detector",
+      "best_label": "Limitation detector — expanded cue list (in-sample)",
+      "best_value": 0.9412,
+      "values": {
+        "ner_methods": 0.0634,
+        "ner_datasets": 0.0732,
+        "ner_metrics": 0.4,
+        "ner_all": 0.1093,
+        "limitation_detector_baseline": 0.0,
+        "limitation_detector": 0.9412
+      }
+    }
+  ],
+  "findings": [
+    "Extract methods (lexicon) vs SciERC Method: precision 0.312, recall 0.035, F1 0.063 (TP 15, FP 33, FN 410).",
+    "Extract datasets (lexicon) vs SciERC Material: precision 1.000, recall 0.038, F1 0.073 (TP 6, FP 0, FN 152).",
+    "Extract metrics (lexicon) vs SciERC Metric: precision 0.792, recall 0.268, F1 0.400 (TP 19, FP 5, FN 52).",
+    "Combined micro F1 across the three fields: 0.109 (precision 0.513, recall 0.061).",
+    "SciERC test corpus era (estimated from ACL Anthology keys): median year 2002, 50% of sentences from pre-2017 papers — most predate the modern pretrained-model catalog, which caps recall for methods/metrics.",
+    "Lexicon extraction latency: 1.61 ms/sentence mean, 2.83 ms p95 (CPU, single thread).",
+    "Limitation-sentence detector (baseline cue list, 24 cues): precision 0.000, recall 0.000, F1 0.000 (TP 0, FP 1, FN 8, TN 34).",
+    "Limitation-sentence detector (expanded cue list, 32 cues, tuned on this gold set): precision 0.889, recall 1.000, F1 0.941 (TP 8, FP 1, FN 0, TN 34). These improved numbers are in-sample (the cues were added after reading the misses on this same gold set) and are therefore optimistic; a fresh gold set is needed for an unbiased estimate.",
+    "1 non-limitation sentences are flagged by the expanded list — typically sentences that use limitation vocabulary while describing a design choice or an unrelated result."
+  ],
+  "report": "extraction_eval.md",
+  "summary": {
+    "primary_metric": "F1",
+    "best_system": "limitation_detector",
+    "best_label": "Limitation detector — expanded cue list (in-sample)",
+    "best_value": 0.9412,
+    "system_count": 6
+  }
+}

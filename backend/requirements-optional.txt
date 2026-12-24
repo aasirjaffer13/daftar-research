@@ -1,0 +1,5 @@
+# Optional accelerators and extras — the app runs without any of these.
+psycopg[binary]>=3.1      # PostgreSQL driver
+pgvector>=0.3             # pgvector bindings (optional ANN path)
+faiss-cpu>=1.8            # local vector index accelerator
+spacy>=3.7                # optional linguistic entity extraction

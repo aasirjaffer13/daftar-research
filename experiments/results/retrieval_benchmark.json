@@ -1,0 +1,365 @@
+{
+  "experiment": "retrieval_benchmark",
+  "title": "Retrieval benchmark on BEIR SciFact (test split)",
+  "generated_at": "2026-12-24T00:21:06+00:00",
+  "dataset": {
+    "name": "BEIR SciFact",
+    "split": "test",
+    "corpus_docs": 5183,
+    "queries": 300,
+    "qrels": 339,
+    "ks_evaluated": [
+      1,
+      5,
+      10,
+      20,
+      50
+    ],
+    "candidate_depth": 100,
+    "source_url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip",
+    "archive_sha256": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+    "citation": "Thakur et al. 2021 (BEIR); Wadden et al. 2020 (SciFact)"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 12,
+    "ram_gb": 15.7,
+    "gpu": {
+      "name": null,
+      "vram_gb": 0.0,
+      "cuda": null,
+      "note": "torch build has no usable CUDA device"
+    },
+    "python": "3.13.7",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.13.0",
+      "sentence-transformers": "5.6.0",
+      "numpy": "2.3.5",
+      "rank-bm25": "0.2.2",
+      "PyMuPDF": "1.28.2",
+      "scikit-learn": "1.9.0",
+      "networkx": "3.6.1"
+    },
+    "device_used": "cpu"
+  },
+  "config": {
+    "name": "retrieval_benchmark",
+    "title": "Retrieval benchmark on BEIR SciFact (test split)",
+    "dataset": {
+      "name": "BEIR SciFact",
+      "dir": "datasets/raw/scifact",
+      "split": "test",
+      "source_url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip",
+      "citation": "Thakur et al. 2021 (BEIR); Wadden et al. 2020 (SciFact)"
+    },
+    "ks": [
+      1,
+      5,
+      10,
+      20,
+      50
+    ],
+    "candidate_depth": 100,
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75
+    },
+    "dense_models": [
+      {
+        "key": "minilm",
+        "label": "Dense — all-MiniLM-L6-v2",
+        "model": "sentence-transformers/all-MiniLM-L6-v2",
+        "architecture": "sentence_transformers",
+        "query_prefix": "",
+        "max_seq_length": 256,
+        "batch_size": 64
+      },
+      {
+        "key": "bge_small",
+        "label": "Dense — BGE-small-en-v1.5",
+        "model": "BAAI/bge-small-en-v1.5",
+        "architecture": "sentence_transformers",
+        "query_prefix": "Represent this sentence for searching relevant passages: ",
+        "max_seq_length": 256,
+        "batch_size": 64
+      },
+      {
+        "key": "scibert",
+        "label": "Dense — SciBERT (mean pooling)",
+        "model": "allenai/scibert_scivocab_uncased",
+        "architecture": "transformers_mean",
+        "query_prefix": "",
+        "max_seq_length": 256,
+        "batch_size": 32
+      }
+    ],
+    "hybrid": {
+      "dense_key": "bge_small",
+      "rrf_k": 60,
+      "depth": 100
+    },
+    "rerank": {
+      "label": "Hybrid RRF + cross-encoder reranker",
+      "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "depth": 50,
+      "max_length": 512,
+      "batch_size": 32,
+      "passage_max_chars": 1200
+    },
+    "output": {
+      "results": "experiments/results/retrieval_benchmark.json",
+      "report": "experiments/reports/retrieval_benchmark.md"
+    }
+  },
+  "summary": {
+    "primary_metric": "nDCG@10",
+    "best_system": "dense_bge_small",
+    "best_label": "Dense — BGE-small-en-v1.5",
+    "best_value": 0.7005,
+    "system_count": 5
+  },
+  "systems": [
+    {
+      "name": "dense_bge_small",
+      "label": "Dense — BGE-small-en-v1.5",
+      "kind": "dense",
+      "model": "BAAI/bge-small-en-v1.5",
+      "dim": 384,
+      "load_seconds": 0.4,
+      "index_build_seconds": 623.38,
+      "encode_seconds": 623.38,
+      "latency_ms": {
+        "mean": 54.133,
+        "p50": 52.349,
+        "p95": 68.93
+      },
+      "notes": "Corpus encoded once (5183 passages, max_seq_length=256); query latency covers query encoding + exact cosine search (flat index, numpy). Query instruction: 'Represent this sentence for searching relevant passages: '.",
+      "metrics": {
+        "P@1": 0.5933,
+        "Recall@1": 0.5665,
+        "nDCG@1": 0.5933,
+        "P@5": 0.166,
+        "Recall@5": 0.7426,
+        "nDCG@5": 0.6714,
+        "P@10": 0.0933,
+        "Recall@10": 0.8279,
+        "nDCG@10": 0.7005,
+        "P@20": 0.0488,
+        "Recall@20": 0.863,
+        "nDCG@20": 0.7098,
+        "P@50": 0.0212,
+        "Recall@50": 0.9333,
+        "nDCG@50": 0.7242,
+        "MRR": 0.6712
+      }
+    },
+    {
+      "name": "hybrid_rrf_rerank",
+      "label": "Hybrid RRF + cross-encoder reranker",
+      "kind": "hybrid_rerank",
+      "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "dim": null,
+      "load_seconds": 0.69,
+      "latency_ms": {
+        "mean": 4500.677,
+        "p50": 4455.683,
+        "p95": 5283.402
+      },
+      "notes": "Cross-encoder scored and reordered the top 50 hybrid candidates per query (passages truncated to 1200 characters). Latency is reranking time only; add the hybrid retrieval latency for end-to-end cost.",
+      "metrics": {
+        "P@1": 0.56,
+        "Recall@1": 0.5375,
+        "nDCG@1": 0.56,
+        "P@5": 0.1653,
+        "Recall@5": 0.7425,
+        "nDCG@5": 0.6579,
+        "P@10": 0.0917,
+        "Recall@10": 0.8129,
+        "nDCG@10": 0.6821,
+        "P@20": 0.0493,
+        "Recall@20": 0.8703,
+        "nDCG@20": 0.6977,
+        "P@50": 0.0214,
+        "Recall@50": 0.9443,
+        "nDCG@50": 0.7128,
+        "MRR": 0.6537
+      }
+    },
+    {
+      "name": "bm25",
+      "label": "BM25 (Okapi)",
+      "kind": "lexical",
+      "model": "BM25Index (k1=1.50, b=0.75)",
+      "dim": null,
+      "index_build_seconds": 3.655,
+      "encode_seconds": null,
+      "latency_ms": {
+        "mean": 5.884,
+        "p50": 5.206,
+        "p95": 12.754
+      },
+      "notes": "Pure Python inverted index with Lucene IDF; index built once before timing queries.",
+      "metrics": {
+        "P@1": 0.5433,
+        "Recall@1": 0.5275,
+        "nDCG@1": 0.5433,
+        "P@5": 0.1553,
+        "Recall@5": 0.7193,
+        "nDCG@5": 0.6421,
+        "P@10": 0.087,
+        "Recall@10": 0.782,
+        "nDCG@10": 0.665,
+        "P@20": 0.0463,
+        "Recall@20": 0.8294,
+        "nDCG@20": 0.6776,
+        "P@50": 0.0198,
+        "Recall@50": 0.8751,
+        "nDCG@50": 0.6876,
+        "MRR": 0.6377
+      }
+    },
+    {
+      "name": "dense_minilm",
+      "label": "Dense — all-MiniLM-L6-v2",
+      "kind": "dense",
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "dim": 384,
+      "load_seconds": 29.04,
+      "index_build_seconds": 321.2,
+      "encode_seconds": 321.2,
+      "latency_ms": {
+        "mean": 29.532,
+        "p50": 28.667,
+        "p95": 39.443
+      },
+      "notes": "Corpus encoded once (5183 passages, max_seq_length=256); query latency covers query encoding + exact cosine search (flat index, numpy). Sentence-Transformers bi-encoder, embeddings L2-normalised.",
+      "metrics": {
+        "P@1": 0.5033,
+        "Recall@1": 0.4823,
+        "nDCG@1": 0.5033,
+        "P@5": 0.164,
+        "Recall@5": 0.7379,
+        "nDCG@5": 0.6293,
+        "P@10": 0.0883,
+        "Recall@10": 0.7833,
+        "nDCG@10": 0.6451,
+        "P@20": 0.0475,
+        "Recall@20": 0.8373,
+        "nDCG@20": 0.6599,
+        "P@50": 0.0202,
+        "Recall@50": 0.892,
+        "nDCG@50": 0.671,
+        "MRR": 0.611
+      }
+    },
+    {
+      "name": "dense_scibert",
+      "label": "Dense — SciBERT (mean pooling)",
+      "kind": "dense",
+      "model": "allenai/scibert_scivocab_uncased",
+      "dim": 768,
+      "load_seconds": 1.65,
+      "index_build_seconds": 3963.57,
+      "encode_seconds": 3963.57,
+      "latency_ms": {
+        "mean": 96.202,
+        "p50": 87.73,
+        "p95": 147.138
+      },
+      "notes": "Corpus encoded once (5183 passages, max_seq_length=256); query latency covers query encoding + exact cosine search (flat index, numpy). SciBERT uses mean pooling over token states (not trained for retrieval).",
+      "metrics": {
+        "P@1": 0.0733,
+        "Recall@1": 0.0619,
+        "nDCG@1": 0.0733,
+        "P@5": 0.0333,
+        "Recall@5": 0.1425,
+        "nDCG@5": 0.1092,
+        "P@10": 0.0237,
+        "Recall@10": 0.2069,
+        "nDCG@10": 0.13,
+        "P@20": 0.0157,
+        "Recall@20": 0.2781,
+        "nDCG@20": 0.1484,
+        "P@50": 0.0085,
+        "Recall@50": 0.3822,
+        "nDCG@50": 0.1692,
+        "MRR": 0.1251
+      }
+    }
+  ],
+  "headline_metrics": [
+    {
+      "metric": "nDCG@10",
+      "label": "nDCG@10",
+      "higher_is_better": true,
+      "best_system": "dense_bge_small",
+      "best_label": "Dense — BGE-small-en-v1.5",
+      "best_value": 0.7005,
+      "values": {
+        "dense_bge_small": 0.7005,
+        "hybrid_rrf_rerank": 0.6821,
+        "bm25": 0.665,
+        "dense_minilm": 0.6451,
+        "dense_scibert": 0.13
+      }
+    },
+    {
+      "metric": "Recall@10",
+      "label": "Recall@10",
+      "higher_is_better": true,
+      "best_system": "dense_bge_small",
+      "best_label": "Dense — BGE-small-en-v1.5",
+      "best_value": 0.8279,
+      "values": {
+        "dense_bge_small": 0.8279,
+        "hybrid_rrf_rerank": 0.8129,
+        "bm25": 0.782,
+        "dense_minilm": 0.7833,
+        "dense_scibert": 0.2069
+      }
+    },
+    {
+      "metric": "P@10",
+      "label": "P@10",
+      "higher_is_better": true,
+      "best_system": "dense_bge_small",
+      "best_label": "Dense — BGE-small-en-v1.5",
+      "best_value": 0.0933,
+      "values": {
+        "dense_bge_small": 0.0933,
+        "hybrid_rrf_rerank": 0.0917,
+        "bm25": 0.087,
+        "dense_minilm": 0.0883,
+        "dense_scibert": 0.0237
+      }
+    },
+    {
+      "metric": "MRR",
+      "label": "MRR",
+      "higher_is_better": true,
+      "best_system": "dense_bge_small",
+      "best_label": "Dense — BGE-small-en-v1.5",
+      "best_value": 0.6712,
+      "values": {
+        "dense_bge_small": 0.6712,
+        "hybrid_rrf_rerank": 0.6537,
+        "bm25": 0.6377,
+        "dense_minilm": 0.611,
+        "dense_scibert": 0.1251
+      }
+    }
+  ],
+  "findings": [
+    "Best nDCG@10 on the SciFact test split: Dense — BGE-small-en-v1.5 (0.701).",
+    "BM25 lexical baseline nDCG@10: 0.665 (P@10 0.087).",
+    "Dense — BGE-small-en-v1.5 nDCG@10 0.701 (5.3% above BM25).",
+    "Dense — all-MiniLM-L6-v2 nDCG@10 0.645 (3.0% below BM25).",
+    "Dense — SciBERT (mean pooling) nDCG@10 0.130 (80.5% below BM25).",
+    "Hybrid RRF + cross-encoder reranker nDCG@10 0.682 (2.6% above BM25).",
+    "SciBERT with untrained mean pooling scores 0.130 nDCG@10: a masked-LM encoder without retrieval fine-tuning or pooling adaptation is not a drop-in retriever.",
+    "Per-query latency (CPU): BM25 (Okapi) 6 ms; Dense — all-MiniLM-L6-v2 30 ms; Dense — BGE-small-en-v1.5 54 ms; Dense — SciBERT (mean pooling) 96 ms. Rerank latency is reported separately because it is applied after hybrid retrieval."
+  ],
+  "report": "retrieval_benchmark.md"
+}

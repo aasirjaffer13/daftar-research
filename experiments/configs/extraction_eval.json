@@ -1,0 +1,48 @@
+{
+  "name": "extraction_eval",
+  "title": "Extraction evaluation: lexicon extractors vs SciERC NER and a hand-labelled limitation gold set",
+  "dataset": {
+    "scifact_note": "not used here; see retrieval_benchmark.json"
+  },
+  "scierc": {
+    "dir": "datasets/raw/scierc",
+    "split": "test",
+    "source_url": "https://nlp.cs.washington.edu/sciIE/data/sciERC_processed.tar.gz",
+    "citation": "Luan et al. 2019 (SciERC / ScienceIE)"
+  },
+  "gold": {
+    "file": "experiments/gold/limitations.jsonl",
+    "papers": "DPR, RAG, BEIR, SimCSE, Contriever, T5, ColBERT (real arXiv PDFs ingested by DAFTAR)",
+    "sampling": "stratified - every clean sentence from discussion/conclusion sections, all future-work sentences, one broad-lexicon batch, plus a random sample of other content sentences"
+  },
+  "baseline_limitation_cues": [
+    ["limitation", 0.85],
+    ["limitations", 0.85],
+    ["limited to", 0.65],
+    ["drawback", 0.75],
+    ["shortcoming", 0.75],
+    ["fails to", 0.55],
+    ["fail to", 0.45],
+    ["cannot handle", 0.7],
+    ["does not handle", 0.65],
+    ["do not handle", 0.65],
+    ["remains challenging", 0.55],
+    ["we do not", 0.5],
+    ["not addressed", 0.65],
+    ["only considers", 0.6],
+    ["restricted to", 0.55],
+    ["suffer from", 0.5],
+    ["suffers from", 0.5],
+    ["still limited", 0.7],
+    ["future work", 0.4],
+    ["we leave", 0.45],
+    ["beyond the scope", 0.7],
+    ["not explore", 0.45],
+    ["weakness", 0.7],
+    ["limitations of", 0.8]
+  ],
+  "output": {
+    "results": "experiments/results/extraction_eval.json",
+    "report": "experiments/reports/extraction_eval.md"
+  }
+}

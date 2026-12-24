@@ -1,0 +1,33 @@
+# DAFTAR frontend image (Next.js standalone output).
+FROM node:22-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+FROM node:22-alpine AS builder
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000
+
+RUN addgroup -g 10001 daftar && adduser -u 10001 -G daftar -S daftar
+
+# Standalone output bundles only the server files that are actually imported.
+COPY --from=builder --chown=daftar:daftar /app/.next/standalone ./
+COPY --from=builder --chown=daftar:daftar /app/.next/static ./.next/static
+
+# NOTE: there is no /app/public directory yet. When the frontend gains a
+# favicon or OG images, add them and restore:
+#   COPY --from=builder --chown=daftar:daftar /app/public ./public
+
+USER daftar
+EXPOSE 3000
+
+CMD ["node", "server.js"]

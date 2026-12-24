@@ -1,0 +1,55 @@
+# DAFTAR backend image.
+#
+# Two stages: dependencies are built once into a wheel-free layer, then copied
+# onto a slim runtime image. Torch is installed from the CPU-only index because
+# the container has no GPU; that keeps the image ~2 GB instead of ~7 GB.
+FROM python:3.12-slim AS base
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/opt/hf-cache \
+    TOKENIZERS_PARALLELISM=false
+
+WORKDIR /app
+
+# libgomp1 is needed by torch; PyMuPDF ships its own wheels.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgomp1 curl \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt requirements-optional.txt ./
+RUN pip install --index-url https://download.pytorch.org/whl/cpu torch \
+ && pip install -r requirements.txt
+
+# Model weights are downloaded at build time so the first request is fast and
+# the container works with no network. The fallback chain means a failed
+# download is not fatal: the app degrades to the hashed embedder.
+RUN python - <<'PY'
+import os
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+try:
+    from sentence_transformers import SentenceTransformer
+    SentenceTransformer("BAAI/bge-small-en-v1.5")
+    print("cached BAAI/bge-small-en-v1.5")
+except Exception as exc:  # pragma: no cover - network dependent
+    print(f"WARNING: could not pre-cache the embedding model: {exc}")
+PY
+
+COPY app ./app
+
+RUN mkdir -p /app/data/uploads && \
+    useradd --create-home --uid 10001 daftar && \
+    chown -R daftar:daftar /app /opt/hf-cache
+USER daftar
+
+ENV DAFTAR_DATA_DIR=/app/data \
+    DAFTAR_DATABASE_URL=sqlite:////app/data/daftar.db \
+    DAFTAR_EXPERIMENTS_DIR=/app/experiments
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8000/api/v1/health || exit 1
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

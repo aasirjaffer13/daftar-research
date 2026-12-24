@@ -1,0 +1,87 @@
+# DAFTAR — local/production container stack.
+#
+#   docker compose up --build                 # frontend + backend (SQLite volume)
+#   docker compose --profile postgres up -d   # add PostgreSQL 16 + pgvector
+#
+# The frontend never talks to the backend directly: the /api/* route handler in
+# frontend/app/api/[...path]/route.ts reads DAFTAR_BACKEND_URL at request time.
+
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../infrastructure/Dockerfile.backend
+    image: daftar-backend:0.1.0
+    container_name: daftar-backend
+    restart: unless-stopped
+    environment:
+      DAFTAR_ENV: ${DAFTAR_ENV:-production}
+      DAFTAR_LOG_LEVEL: ${DAFTAR_LOG_LEVEL:-INFO}
+      # Same-origin in this stack (frontend proxies /api), so CORS is only a
+      # safety net for direct browser access during debugging.
+      DAFTAR_CORS_ORIGINS: ${DAFTAR_CORS_ORIGINS:-http://localhost:3000}
+      DAFTAR_DATA_DIR: /app/data
+      DAFTAR_DATABASE_URL: ${DAFTAR_DATABASE_URL:-sqlite:////app/data/daftar.db}
+      DAFTAR_EXPERIMENTS_DIR: /app/experiments
+      DAFTAR_EMBEDDING_MODEL: ${DAFTAR_EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      DAFTAR_EMBEDDING_DEVICE: ${DAFTAR_EMBEDDING_DEVICE:-cpu}
+      DAFTAR_EMBEDDING_BACKEND: ${DAFTAR_EMBEDDING_BACKEND:-auto}
+      DAFTAR_ENABLE_RERANKER: ${DAFTAR_ENABLE_RERANKER:-false}
+      DAFTAR_CROSSREF_MAILTO: ${DAFTAR_CROSSREF_MAILTO:-}
+      DAFTAR_OPENALEX_MAILTO: ${DAFTAR_OPENALEX_MAILTO:-}
+      DAFTAR_S2_API_KEY: ${DAFTAR_S2_API_KEY:-}
+      DAFTAR_UNPAYWALL_EMAIL: ${DAFTAR_UNPAYWALL_EMAIL:-}
+      DAFTAR_OA_PDF_DOWNLOAD: ${DAFTAR_OA_PDF_DOWNLOAD:-false}
+      DAFTAR_LLM_PROVIDER: ${DAFTAR_LLM_PROVIDER:-none}
+      DAFTAR_LLM_BASE_URL: ${DAFTAR_LLM_BASE_URL:-https://api.openai.com/v1}
+      DAFTAR_LLM_API_KEY: ${DAFTAR_LLM_API_KEY:-}
+      DAFTAR_LLM_MODEL: ${DAFTAR_LLM_MODEL:-}
+    volumes:
+      # SQLite DB, uploaded PDFs and the parsed-text cache.
+      - daftar-data:/app/data
+      # Experiment artefacts are read-only: the dashboard must show the same
+      # measured numbers that live in the repository.
+      - ../experiments:/app/experiments:ro
+    ports:
+      - "${DAFTAR_BACKEND_PORT:-8000}:8000"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../infrastructure/Dockerfile.frontend
+    image: daftar-frontend:0.1.0
+    container_name: daftar-frontend
+    restart: unless-stopped
+    environment:
+      # Resolved inside the compose network, not on the host.
+      DAFTAR_BACKEND_URL: http://backend:8000
+      NODE_ENV: production
+    ports:
+      - "${DAFTAR_FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: daftar-postgres
+    restart: unless-stopped
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-daftar}
+      POSTGRES_USER: ${POSTGRES_USER:-daftar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-daftar}
+    volumes:
+      - daftar-pgdata:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-daftar} -d ${POSTGRES_DB:-daftar}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  daftar-data:
+  daftar-pgdata:

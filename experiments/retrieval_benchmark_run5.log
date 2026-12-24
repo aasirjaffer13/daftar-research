@@ -1,0 +1,11 @@
+Loaded SciFact: 5183 docs, 300 test queries with qrels
+[bm25] reused cached rankings (300 queries)
+[bm25] done in 0.0s
+[dense_minilm] reused cached rankings (300 queries)
+[dense_minilm] done in 0.0s (corpus encode 320.35s, query mean 30.963 ms)
+[dense_bge_small] reused cached rankings (300 queries)
+[dense_bge_small] done in 0.0s (corpus encode 702.85s, query mean 52.153 ms)
+[dense_scibert] reused cached rankings (300 queries)
+[dense_scibert] done in 0.0s (corpus encode 4749.08s, query mean 57.409 ms)
+[hybrid_rrf] reused cached rankings (300 queries)
+[hybrid_rrf] fused 300 queries
