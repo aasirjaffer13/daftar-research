@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from tests.conftest import SAMPLE_PAPERS, import_sample
-
+from tests.conftest import SAMPLE_PAPERS
 
 # ── Single-paper analysis and brief ─────────────────────────────────────────
 
@@ -37,7 +36,7 @@ def test_analysis_and_brief_are_evidence_backed(client: TestClient, seeded: list
     assert brief["citations"], "brief should list evidence citations"
     assert brief["llm_summary"] is None
     # Missing fields are declared rather than invented
-    for missing in brief["missing_fields"]:
+    for _missing in brief["missing_fields"]:
         assert "No explicit evidence" in md
 
     # LLM requested while disabled must be a no-op

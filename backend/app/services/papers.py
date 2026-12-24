@@ -10,14 +10,12 @@ from sqlalchemy.orm import Session
 from app.core.errors import NotFoundError
 from app.db.models import (
     Author,
-    Citation,
     Collection,
     CollectionPaper,
     Extraction,
     Paper,
     PaperAuthor,
     PaperTopic,
-    Section,
     Topic,
 )
 from app.schemas.paper import PaperUpdate

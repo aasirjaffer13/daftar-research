@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -43,8 +43,8 @@ def _is_fresh(fetched: datetime | None) -> bool:
     if fetched is None:
         return False
     if fetched.tzinfo is None:
-        fetched = fetched.replace(tzinfo=timezone.utc)
-    return datetime.now(timezone.utc) - fetched < CACHE_TTL
+        fetched = fetched.replace(tzinfo=UTC)
+    return datetime.now(UTC) - fetched < CACHE_TTL
 
 
 def _match_library(item: dict[str, Any], library: dict[str, Any]) -> tuple[bool, int | None]:

@@ -1,6 +1,6 @@
 # Retrieval benchmark on BEIR SciFact (test split)
 
-_Generated 2026-12-24T00:21:06+00:00 by `experiments/retrieval_benchmark.py`._
+_Generated 2026-12-24T22:28:58+00:00 by `experiments/retrieval_benchmark.py`._
 
 ## Dataset
 
@@ -13,6 +13,7 @@ _Generated 2026-12-24T00:21:06+00:00 by `experiments/retrieval_benchmark.py`._
 
 | System | Kind | nDCG@1 | nDCG@5 | nDCG@10 | nDCG@20 | nDCG@50 | P@10 | Recall@10 | Recall@50 | MRR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hybrid RRF (BM25 + BGE-small) | hybrid | 0.577 | 0.679 | 0.702 | 0.716 | 0.728 | 0.094 | 0.832 | 0.944 | 0.672 |
 | Dense — BGE-small-en-v1.5 | dense | 0.593 | 0.671 | 0.701 | 0.710 | 0.724 | 0.093 | 0.828 | 0.933 | 0.671 |
 | Hybrid RRF + cross-encoder reranker | hybrid_rerank | 0.560 | 0.658 | 0.682 | 0.698 | 0.713 | 0.092 | 0.813 | 0.944 | 0.654 |
 | BM25 (Okapi) | lexical | 0.543 | 0.642 | 0.665 | 0.678 | 0.688 | 0.087 | 0.782 | 0.875 | 0.638 |
@@ -23,24 +24,28 @@ _Generated 2026-12-24T00:21:06+00:00 by `experiments/retrieval_benchmark.py`._
 
 | System | Dim | Corpus encode / index | Query mean | p50 | p95 |
 | --- | --- | --- | --- | --- | --- |
-| Dense — BGE-small-en-v1.5 | 384 | 623.4 s | 54.1 ms | 52.3 ms | 68.9 ms |
-| Hybrid RRF + cross-encoder reranker | — | — | 4500.7 ms | 4455.7 ms | 5283.4 ms |
-| BM25 (Okapi) | — | 3.7 s | 5.9 ms | 5.2 ms | 12.8 ms |
-| Dense — all-MiniLM-L6-v2 | 384 | 321.2 s | 29.5 ms | 28.7 ms | 39.4 ms |
-| Dense — SciBERT (mean pooling) | 768 | 3963.6 s | 96.2 ms | 87.7 ms | 147.1 ms |
+| Hybrid RRF (BM25 + BGE-small) | — | — | 59.9 ms | 57.6 ms | 81.1 ms |
+| Dense — BGE-small-en-v1.5 | 384 | 702.9 s | 52.2 ms | 51.2 ms | 64.1 ms |
+| Hybrid RRF + cross-encoder reranker | — | — | 6867.6 ms | 5207.9 ms | 14815.9 ms |
+| BM25 (Okapi) | — | 3.6 s | 7.8 ms | 6.4 ms | 17.0 ms |
+| Dense — all-MiniLM-L6-v2 | 384 | 320.4 s | 31.0 ms | 28.6 ms | 45.1 ms |
+| Dense — SciBERT (mean pooling) | 768 | 4749.1 s | 57.4 ms | 54.5 ms | 72.3 ms |
 
 Hybrid RRF reuses the BM25 and BGE-small rankings, so its latency is the sum of their query latencies (not timed separately). Rerank latency covers scoring 50 candidates per query with the cross-encoder and excludes the hybrid retrieval step.
 
 ## Findings (computed from this run)
 
-- Best nDCG@10 on the SciFact test split: Dense — BGE-small-en-v1.5 (0.701).
+- Best nDCG@10 on the SciFact test split: Hybrid RRF (BM25 + BGE-small) (0.702).
 - BM25 lexical baseline nDCG@10: 0.665 (P@10 0.087).
 - Dense — BGE-small-en-v1.5 nDCG@10 0.701 (5.3% above BM25).
 - Dense — all-MiniLM-L6-v2 nDCG@10 0.645 (3.0% below BM25).
 - Dense — SciBERT (mean pooling) nDCG@10 0.130 (80.5% below BM25).
+- Hybrid RRF (BM25 + BGE-small) nDCG@10 0.702 (5.5% above BM25).
 - Hybrid RRF + cross-encoder reranker nDCG@10 0.682 (2.6% above BM25).
+- RRF hybrid vs BGE-small dense alone on nDCG@10: 0.702 vs 0.701 (+0.1 points).
+- Cross-encoder reranking changes nDCG@10 by -2.0 points (0.702 → 0.682) at the cost of reranking latency 6868 ms/query on CPU.
 - SciBERT with untrained mean pooling scores 0.130 nDCG@10: a masked-LM encoder without retrieval fine-tuning or pooling adaptation is not a drop-in retriever.
-- Per-query latency (CPU): BM25 (Okapi) 6 ms; Dense — all-MiniLM-L6-v2 30 ms; Dense — BGE-small-en-v1.5 54 ms; Dense — SciBERT (mean pooling) 96 ms. Rerank latency is reported separately because it is applied after hybrid retrieval.
+- Per-query latency (CPU): BM25 (Okapi) 8 ms; Dense — all-MiniLM-L6-v2 31 ms; Dense — BGE-small-en-v1.5 52 ms; Dense — SciBERT (mean pooling) 57 ms; Hybrid RRF (BM25 + BGE-small) 60 ms. Rerank latency is reported separately because it is applied after hybrid retrieval.
 
 ## Protocol
 

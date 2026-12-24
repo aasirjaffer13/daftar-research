@@ -156,7 +156,7 @@ def graph_stats(g: nx.MultiDiGraph) -> dict[str, Any]:
 def research_clusters(g: nx.MultiDiGraph, *, top_n: int = 8) -> list[dict[str, Any]]:
     """Cluster papers by shared concepts (methods/datasets/topics/authors excluded)."""
     paper_concepts: dict[str, set[str]] = {}
-    for u, v, data in g.edges(data=True):
+    for u, v in g.edges():
         su, sv = g.nodes[u].get("type"), g.nodes[v].get("type")
         if su == "paper" and sv in {"method", "dataset", "topic", "limitation"}:
             paper_concepts.setdefault(u, set()).add(v)

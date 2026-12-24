@@ -272,7 +272,6 @@ def analyze_paper(
                     "confidence": 0.75,
                 }
             )
-        lex_hits = [name for name, pat in DATASET_PATTERNS if pat.search(text)]
         for name in find_datasets(text):
             if name in seen_datasets:
                 continue

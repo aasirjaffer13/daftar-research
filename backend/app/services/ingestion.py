@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import uuid
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import urlparse
 
 import httpx
 from sqlalchemy.orm import Session
@@ -208,7 +207,6 @@ def import_pdf_bytes(
         or _humanize_filename(filename)
         or "Untitled"
     )
-    keywords = meta.get("keywords") or []
     paper = Paper(
         title=title[:1000],
         abstract=meta.get("abstract") or _abstract_from_doc(doc),

@@ -112,7 +112,6 @@ def classify_title(title: str) -> str | None:
         return None
     if _NOT_HEADING_START.match(core):
         return None
-    low = core.lower()
     # Strip leading numbering for keyword matching
     m = _NUMBERED.match(core)
     rest = m.group("rest").strip() if m else core

@@ -334,7 +334,7 @@ def refresh_paper_labels(db: Session, labels: dict[int, str]) -> None:
     for pid, title in labels.items():
         node_id = f"paper:{pid}"
         rows = db.query(GraphEdge).filter(
-            ((GraphEdge.source_id == node_id) | (GraphEdge.target_id == node_id))
+            (GraphEdge.source_id == node_id) | (GraphEdge.target_id == node_id)
         ).all()
         for row in rows:
             if row.source_id == node_id:

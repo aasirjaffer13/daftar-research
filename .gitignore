@@ -27,6 +27,7 @@ backend/data/
 datasets/raw/
 datasets/cache/
 experiments/cache/
+experiments/*.log
 *.sqlite
 *.db
 

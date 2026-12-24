@@ -21,7 +21,7 @@ logger = get_logger(__name__)
 
 HASH_MODEL_NAME = "hash-ngram-512"
 # Models whose architecture is not a sentence-transformers embedding model → mean pooling.
-MEAN_POOL_MODELS = {"allenai/scibert_scivocab_uncased", "allenai/scibert_scivocab_cased", "allenai/scibert_scivocab_uncased"}
+MEAN_POOL_MODELS = {"allenai/scibert_scivocab_uncased", "allenai/scibert_scivocab_cased"}
 DEFAULT_MAX_SEQ_LENGTH = 384
 
 

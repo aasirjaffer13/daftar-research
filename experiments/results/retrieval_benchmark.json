@@ -1,7 +1,7 @@
 {
   "experiment": "retrieval_benchmark",
   "title": "Retrieval benchmark on BEIR SciFact (test split)",
-  "generated_at": "2026-12-24T00:21:06+00:00",
+  "generated_at": "2026-12-24T22:28:58+00:00",
   "dataset": {
     "name": "BEIR SciFact",
     "split": "test",
@@ -115,25 +115,57 @@
   },
   "summary": {
     "primary_metric": "nDCG@10",
-    "best_system": "dense_bge_small",
-    "best_label": "Dense — BGE-small-en-v1.5",
-    "best_value": 0.7005,
-    "system_count": 5
+    "best_system": "hybrid_rrf",
+    "best_label": "Hybrid RRF (BM25 + BGE-small)",
+    "best_value": 0.7018,
+    "system_count": 6
   },
   "systems": [
+    {
+      "name": "hybrid_rrf",
+      "label": "Hybrid RRF (BM25 + BGE-small)",
+      "kind": "hybrid",
+      "model": "BM25 + bge_small fused with RRF(k=60)",
+      "dim": null,
+      "latency_ms": {
+        "mean": 59.914,
+        "p50": 57.582,
+        "p95": 81.084,
+        "note": "sum of BM25 and dense query latency (estimated; RRF merge itself is negligible)"
+      },
+      "notes": "Rank-only fusion of the BM25 and BGE-small top-100 lists; no score calibration needed.",
+      "metrics": {
+        "P@1": 0.5767,
+        "Recall@1": 0.5516,
+        "nDCG@1": 0.5767,
+        "P@5": 0.1687,
+        "Recall@5": 0.7682,
+        "nDCG@5": 0.679,
+        "P@10": 0.0937,
+        "Recall@10": 0.8321,
+        "nDCG@10": 0.7018,
+        "P@20": 0.05,
+        "Recall@20": 0.8869,
+        "nDCG@20": 0.7159,
+        "P@50": 0.0214,
+        "Recall@50": 0.9443,
+        "nDCG@50": 0.7278,
+        "MRR": 0.6722
+      }
+    },
     {
       "name": "dense_bge_small",
       "label": "Dense — BGE-small-en-v1.5",
       "kind": "dense",
       "model": "BAAI/bge-small-en-v1.5",
       "dim": 384,
-      "load_seconds": 0.4,
-      "index_build_seconds": 623.38,
-      "encode_seconds": 623.38,
+      "load_seconds": 0.55,
+      "index_build_seconds": 702.85,
+      "encode_seconds": 702.85,
       "latency_ms": {
-        "mean": 54.133,
-        "p50": 52.349,
-        "p95": 68.93
+        "mean": 52.153,
+        "p50": 51.191,
+        "p95": 64.071
       },
       "notes": "Corpus encoded once (5183 passages, max_seq_length=256); query latency covers query encoding + exact cosine search (flat index, numpy). Query instruction: 'Represent this sentence for searching relevant passages: '.",
       "metrics": {
@@ -161,11 +193,11 @@
       "kind": "hybrid_rerank",
       "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
       "dim": null,
-      "load_seconds": 0.69,
+      "load_seconds": 1.3,
       "latency_ms": {
-        "mean": 4500.677,
-        "p50": 4455.683,
-        "p95": 5283.402
+        "mean": 6867.62,
+        "p50": 5207.911,
+        "p95": 14815.946
       },
       "notes": "Cross-encoder scored and reordered the top 50 hybrid candidates per query (passages truncated to 1200 characters). Latency is reranking time only; add the hybrid retrieval latency for end-to-end cost.",
       "metrics": {
@@ -193,12 +225,12 @@
       "kind": "lexical",
       "model": "BM25Index (k1=1.50, b=0.75)",
       "dim": null,
-      "index_build_seconds": 3.655,
+      "index_build_seconds": 3.589,
       "encode_seconds": null,
       "latency_ms": {
-        "mean": 5.884,
-        "p50": 5.206,
-        "p95": 12.754
+        "mean": 7.761,
+        "p50": 6.391,
+        "p95": 17.013
       },
       "notes": "Pure Python inverted index with Lucene IDF; index built once before timing queries.",
       "metrics": {
@@ -226,13 +258,13 @@
       "kind": "dense",
       "model": "sentence-transformers/all-MiniLM-L6-v2",
       "dim": 384,
-      "load_seconds": 29.04,
-      "index_build_seconds": 321.2,
-      "encode_seconds": 321.2,
+      "load_seconds": 86.01,
+      "index_build_seconds": 320.35,
+      "encode_seconds": 320.35,
       "latency_ms": {
-        "mean": 29.532,
-        "p50": 28.667,
-        "p95": 39.443
+        "mean": 30.963,
+        "p50": 28.57,
+        "p95": 45.124
       },
       "notes": "Corpus encoded once (5183 passages, max_seq_length=256); query latency covers query encoding + exact cosine search (flat index, numpy). Sentence-Transformers bi-encoder, embeddings L2-normalised.",
       "metrics": {
@@ -260,13 +292,13 @@
       "kind": "dense",
       "model": "allenai/scibert_scivocab_uncased",
       "dim": 768,
-      "load_seconds": 1.65,
-      "index_build_seconds": 3963.57,
-      "encode_seconds": 3963.57,
+      "load_seconds": 173.38,
+      "index_build_seconds": 4749.08,
+      "encode_seconds": 4749.08,
       "latency_ms": {
-        "mean": 96.202,
-        "p50": 87.73,
-        "p95": 147.138
+        "mean": 57.409,
+        "p50": 54.546,
+        "p95": 72.349
       },
       "notes": "Corpus encoded once (5183 passages, max_seq_length=256); query latency covers query encoding + exact cosine search (flat index, numpy). SciBERT uses mean pooling over token states (not trained for retrieval).",
       "metrics": {
@@ -294,10 +326,11 @@
       "metric": "nDCG@10",
       "label": "nDCG@10",
       "higher_is_better": true,
-      "best_system": "dense_bge_small",
-      "best_label": "Dense — BGE-small-en-v1.5",
-      "best_value": 0.7005,
+      "best_system": "hybrid_rrf",
+      "best_label": "Hybrid RRF (BM25 + BGE-small)",
+      "best_value": 0.7018,
       "values": {
+        "hybrid_rrf": 0.7018,
         "dense_bge_small": 0.7005,
         "hybrid_rrf_rerank": 0.6821,
         "bm25": 0.665,
@@ -309,10 +342,11 @@
       "metric": "Recall@10",
       "label": "Recall@10",
       "higher_is_better": true,
-      "best_system": "dense_bge_small",
-      "best_label": "Dense — BGE-small-en-v1.5",
-      "best_value": 0.8279,
+      "best_system": "hybrid_rrf",
+      "best_label": "Hybrid RRF (BM25 + BGE-small)",
+      "best_value": 0.8321,
       "values": {
+        "hybrid_rrf": 0.8321,
         "dense_bge_small": 0.8279,
         "hybrid_rrf_rerank": 0.8129,
         "bm25": 0.782,
@@ -324,10 +358,11 @@
       "metric": "P@10",
       "label": "P@10",
       "higher_is_better": true,
-      "best_system": "dense_bge_small",
-      "best_label": "Dense — BGE-small-en-v1.5",
-      "best_value": 0.0933,
+      "best_system": "hybrid_rrf",
+      "best_label": "Hybrid RRF (BM25 + BGE-small)",
+      "best_value": 0.0937,
       "values": {
+        "hybrid_rrf": 0.0937,
         "dense_bge_small": 0.0933,
         "hybrid_rrf_rerank": 0.0917,
         "bm25": 0.087,
@@ -339,10 +374,11 @@
       "metric": "MRR",
       "label": "MRR",
       "higher_is_better": true,
-      "best_system": "dense_bge_small",
-      "best_label": "Dense — BGE-small-en-v1.5",
-      "best_value": 0.6712,
+      "best_system": "hybrid_rrf",
+      "best_label": "Hybrid RRF (BM25 + BGE-small)",
+      "best_value": 0.6722,
       "values": {
+        "hybrid_rrf": 0.6722,
         "dense_bge_small": 0.6712,
         "hybrid_rrf_rerank": 0.6537,
         "bm25": 0.6377,
@@ -352,14 +388,17 @@
     }
   ],
   "findings": [
-    "Best nDCG@10 on the SciFact test split: Dense — BGE-small-en-v1.5 (0.701).",
+    "Best nDCG@10 on the SciFact test split: Hybrid RRF (BM25 + BGE-small) (0.702).",
     "BM25 lexical baseline nDCG@10: 0.665 (P@10 0.087).",
     "Dense — BGE-small-en-v1.5 nDCG@10 0.701 (5.3% above BM25).",
     "Dense — all-MiniLM-L6-v2 nDCG@10 0.645 (3.0% below BM25).",
     "Dense — SciBERT (mean pooling) nDCG@10 0.130 (80.5% below BM25).",
+    "Hybrid RRF (BM25 + BGE-small) nDCG@10 0.702 (5.5% above BM25).",
     "Hybrid RRF + cross-encoder reranker nDCG@10 0.682 (2.6% above BM25).",
+    "RRF hybrid vs BGE-small dense alone on nDCG@10: 0.702 vs 0.701 (+0.1 points).",
+    "Cross-encoder reranking changes nDCG@10 by -2.0 points (0.702 → 0.682) at the cost of reranking latency 6868 ms/query on CPU.",
     "SciBERT with untrained mean pooling scores 0.130 nDCG@10: a masked-LM encoder without retrieval fine-tuning or pooling adaptation is not a drop-in retriever.",
-    "Per-query latency (CPU): BM25 (Okapi) 6 ms; Dense — all-MiniLM-L6-v2 30 ms; Dense — BGE-small-en-v1.5 54 ms; Dense — SciBERT (mean pooling) 96 ms. Rerank latency is reported separately because it is applied after hybrid retrieval."
+    "Per-query latency (CPU): BM25 (Okapi) 8 ms; Dense — all-MiniLM-L6-v2 31 ms; Dense — BGE-small-en-v1.5 52 ms; Dense — SciBERT (mean pooling) 57 ms; Hybrid RRF (BM25 + BGE-small) 60 ms. Rerank latency is reported separately because it is applied after hybrid retrieval."
   ],
   "report": "retrieval_benchmark.md"
 }

@@ -12,16 +12,15 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
 from app.core.errors import NotFoundError
 from app.core.logging import get_logger
-from app.db.models import Conversation, Message, Paper
+from app.db.models import Conversation, Message
 from app.extraction.llm import LLMClient, check_citation_markers, llm_enabled
 from app.pipelines.sections import split_sentences
 from app.retrieval.bm25 import tokenize
+from app.retrieval.service import search_library
 from app.schemas.intelligence import AskRequest
 from app.schemas.search import SearchFilters, SearchRequest
-from app.retrieval.service import search_library
 
 logger = get_logger(__name__)
 
@@ -256,7 +255,6 @@ def _llm_answer(question: str, evidence: list[dict[str, Any]]) -> tuple[str, lis
 
 
 def ask(db: Session, payload: AskRequest) -> dict[str, Any]:
-    settings = get_settings()
     conv = _ensure_conversation(db, payload.conversation_id, payload.question)
     db.add(Message(conversation_id=conv.id, role="user", content=payload.question))
     db.flush()

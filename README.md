@@ -162,13 +162,16 @@ Retrieval on BEIR SciFact (5,183 documents, 300 queries), CPU only:
 
 | System | nDCG@10 | Recall@10 | MRR | Query latency |
 | --- | --- | --- | --- | --- |
-| **Dense — BGE-small-en-v1.5** | **0.701** | **0.828** | **0.671** | 54 ms |
-| Hybrid RRF + cross-encoder rerank | 0.682 | 0.813 | 0.654 | 4,501 ms |
-| BM25 (Okapi) | 0.665 | 0.782 | 0.638 | 6 ms |
-| Dense — all-MiniLM-L6-v2 | 0.645 | 0.783 | 0.611 | 30 ms |
-| Dense — SciBERT (mean pooling) | 0.130 | 0.207 | 0.125 | 96 ms |
+| Hybrid RRF (BM25 + BGE-small) | **0.702** | **0.832** | **0.672** | 60 ms |
+| Dense — BGE-small-en-v1.5 | 0.701 | 0.828 | 0.671 | 52 ms |
+| Hybrid RRF + cross-encoder rerank | 0.682 | 0.813 | 0.654 | 6,868 ms |
+| BM25 (Okapi) | 0.665 | 0.782 | 0.638 | 8 ms |
+| Dense — all-MiniLM-L6-v2 | 0.645 | 0.783 | 0.611 | 31 ms |
+| Dense — SciBERT (mean pooling) | 0.130 | 0.207 | 0.125 | 57 ms |
 
-Dense BGE-small ships as the default because it wins on quality at an affordable cost. Hybrid reranking is available but off by default: on this corpus it *loses* 2.7% nDCG to plain BGE while costing 83× the latency. SciBERT's 0.130 is a genuine negative result and is recorded so nobody repeats the experiment expecting otherwise.
+Dense BGE-small remains the shipped default. Hybrid RRF now tops the table, but only by 0.0013 nDCG@10 — this benchmark produces no per-query test, so that gap is reported as measured and **not** claimed as a win; it would not justify carrying a second, BM25 index for. What hybrid does buy is depth: Recall@50 rises from 0.933 to 0.944, and it costs 60 ms instead of 52 ms. The cross-encoder reranker is available and off by default: it reorders the top 50 hybrid candidates for 4.7% *worse* nDCG@10 at roughly 115× the query latency. SciBERT's 0.130 is a genuine negative result and is recorded so nobody repeats the experiment expecting otherwise.
+
+The rerank latency above is reranking time alone; end-to-end it adds to the hybrid cost. Latency rows are means over 300 queries on the machine noted in `docs/EVALUATION.md`.
 
 Full protocols, threats to validity and the extraction evaluation are in **[docs/EVALUATION.md](docs/EVALUATION.md)**.
 

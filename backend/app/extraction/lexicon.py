@@ -356,11 +356,11 @@ STOPWORDS = {
     "can", "could", "may", "might", "will", "would", "shall", "should", "must", "do", "does", "did", "done",
     "have", "has", "had", "not", "no", "nor", "so", "than", "too", "very", "also", "into", "over", "under",
     "between", "among", "such", "using", "used", "use", "based", "via", "however", "therefore", "thus", "more",
-    "most", "some", "any", "all", "each", "other", "both", "such", "which", "who", "whom", "what", "when",
+    "most", "some", "any", "all", "each", "other", "both", "which", "who", "whom", "what", "when",
     "where", "how", "why", "while", "although", "because", "since", "until", "upon", "within", "without",
     "paper", "propose", "proposed", "show", "shows", "shown", "results", "result", "method", "methods",
     "approach", "approaches", "model", "models", "work", "works", "study", "present", "presents", "new",
-    "one", "two", "three", "first", "second", "third", "well", "also", "et", "al", "e.g", "i.e", "fig", "figure",
+    "one", "two", "three", "first", "second", "third", "well", "et", "al", "e.g", "i.e", "fig", "figure",
     "table", "section", "respectively", "significantly", "different", "various", "several", "many", "much",
 }
 

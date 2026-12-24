@@ -18,11 +18,9 @@ from app.db.models import (
     GraphEdge,
     Paper,
     PaperTopic,
-    Section,
     Topic,
 )
-from app.extraction.lexicon import LIMITATION_THEMES
-from app.services.papers import serialize_paper, topics_for_papers, authors_for_papers
+from app.services.papers import authors_for_papers, serialize_paper, topics_for_papers
 
 
 def _rows(db: Session, q) -> list[Any]:
@@ -80,9 +78,9 @@ def get_dashboard(db: Session) -> dict[str, Any]:
             .limit(8),
         )
         concept_counts[bucket] = [(label, int(c)) for label, c in rows]
-    top_methods = [{"label": l, "count": c} for l, c in concept_counts["method"]]
-    top_datasets = [{"label": l, "count": c} for l, c in concept_counts["dataset"]]
-    top_limitations = [{"label": l, "count": c} for l, c in concept_counts["limitation"]]
+    top_methods = [{"label": label, "count": count} for label, count in concept_counts["method"]]
+    top_datasets = [{"label": label, "count": count} for label, count in concept_counts["dataset"]]
+    top_limitations = [{"label": label, "count": count} for label, count in concept_counts["limitation"]]
 
     field_rows = _rows(
         db, db.query(Extraction.field, func.count(Extraction.id)).group_by(Extraction.field)

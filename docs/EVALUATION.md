@@ -13,7 +13,7 @@ Last refreshed: 2026-12-25.
 
 | Area | Status | How |
 | --- | --- | --- |
-| Retrieval quality | **Measured** | BEIR SciFact, 5 systems, P@K / Recall@K / MRR / nDCG@K |
+| Retrieval quality | **Measured** | BEIR SciFact, 6 systems, P@K / Recall@K / MRR / nDCG@K |
 | Retrieval latency | **Measured** | per-query wall clock on CPU |
 | Embedding model comparison | **Measured** | same corpus, three encoders + BM25 baseline |
 | Entity extraction | **Measured** | SciERC test set, mention-string P/R/F1 |
@@ -46,48 +46,68 @@ what does each option actually buy?
 
 | System | nDCG@1 | nDCG@10 | nDCG@50 | P@10 | Recall@10 | Recall@50 | MRR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dense — BGE-small-en-v1.5 | **0.593** | **0.701** | **0.724** | **0.093** | **0.828** | 0.933 | **0.671** |
+| Hybrid RRF (BM25 + BGE-small) | 0.577 | **0.702** | **0.728** | **0.094** | **0.832** | **0.944** | **0.672** |
+| Dense — BGE-small-en-v1.5 | **0.593** | 0.701 | 0.724 | 0.093 | 0.828 | 0.933 | 0.671 |
 | Hybrid RRF + cross-encoder rerank | 0.560 | 0.682 | 0.713 | 0.092 | 0.813 | **0.944** | 0.654 |
 | BM25 (Okapi) | 0.543 | 0.665 | 0.688 | 0.087 | 0.782 | 0.875 | 0.638 |
 | Dense — all-MiniLM-L6-v2 | 0.503 | 0.645 | 0.671 | 0.088 | 0.783 | 0.892 | 0.611 |
 | Dense — SciBERT (mean pooling) | 0.073 | 0.130 | 0.169 | 0.024 | 0.207 | 0.382 | 0.125 |
 
+Six systems are reported because the fusion and reranking stages are separate
+choices. Hybrid RRF leads on nDCG@10 by 0.0013 (0.702 vs 0.701) and on the
+single-precision digit of every metric it wins, but this protocol computes no
+per-query test, so the repo treats that difference as **undetermined rather than
+a win**. Dense BGE-small stays the shipped default.
+
 ### 1.3 Latency and indexing cost (CPU)
 
 | System | Dim | Corpus encode | Query mean | p50 | p95 |
 | --- | --- | --- | --- | --- | --- |
-| BM25 (Okapi) | — | 3.7 s | 5.9 ms | 5.2 ms | 12.8 ms |
-| Dense — all-MiniLM-L6-v2 | 384 | 321.2 s | 29.5 ms | 28.7 ms | 39.4 ms |
-| Dense — BGE-small-en-v1.5 | 384 | 623.4 s | 54.1 ms | 52.3 ms | 68.9 ms |
-| Dense — SciBERT (mean pooling) | 768 | 3,963.6 s | 96.2 ms | 87.7 ms | 147.1 ms |
-| Hybrid RRF + rerank | — | — | 4,500.7 ms | 4,455.7 ms | 5,283.4 ms |
+| BM25 (Okapi) | — | 3.6 s | 7.8 ms | 6.4 ms | 17.0 ms |
+| Dense — all-MiniLM-L6-v2 | 384 | 320.4 s | 31.0 ms | 28.6 ms | 45.1 ms |
+| Dense — BGE-small-en-v1.5 | 384 | 702.9 s | 52.2 ms | 51.2 ms | 64.1 ms |
+| Dense — SciBERT (mean pooling) | 768 | 4,749.1 s | 57.4 ms | 54.5 ms | 72.3 ms |
+| Hybrid RRF (BM25 + BGE-small) | — | — | 59.9 ms | 57.6 ms | 81.1 ms |
+| Hybrid RRF + rerank | — | — | 6,867.6 ms | 5,207.9 ms | 14,815.9 ms |
 
 Hybrid reuses the BM25 and BGE-small rankings, so its latency is the sum of
 those two query latencies (not timed separately). The rerank figure covers
-scoring 50 candidates per query with `cross-encoder/ms-marco-MiniLM-L-6-v2`.
+scoring 50 candidates per query with `cross-encoder/ms-marco-MiniLM-L-6-v2` and
+**excludes** the hybrid retrieval step that feeds it; end to end it therefore
+costs about 6,928 ms, or 115× plain hybrid.
 
 ### 1.4 What the numbers mean
 
-1. **BGE-small-en-v1.5 wins on quality and is affordable.** 0.701 nDCG@10 beats
-   BM25 by 5.3% and MiniLM by 8.7%, at 54 ms per query and 623 s of one-off
-   corpus encoding on CPU. That is why it ships as the default.
-2. **Hybrid + rerank is not automatically better here.** It is 2.6% above BM25
-   but 2.7% *below* plain BGE-small, at roughly 83× the query latency. On a
-   small, dense-retrieval-friendly corpus the reranker has little to fix. It
-   earns its cost on larger and noisier corpora, which is why it is available
-   and off by default rather than baked in.
-3. **Hybrid does raise recall at depth.** Recall@50 goes from 0.933 (dense) to
-   0.944 (hybrid), the best of any system. Fusing lexical and dense signals
-   helps the tail even when it slightly hurts the top of the ranking. For an
-   assistant that only needs *one* supporting passage, that tail matters.
-4. **SciBERT is a bad retriever without retrieval training.** 0.130 nDCG@10 is
+1. **Hybrid RRF and plain BGE-small are not distinguishable here.** RRF leads
+   by 0.0013 nDCG@10 (0.702 vs 0.701) and by a single precision digit on every
+   other metric, but no per-query test is computed, so the difference is
+   undetermined rather than a win. BGE-small ships as the default because it
+   reaches the same measured quality with one index instead of two. That is a
+   simplicity argument, not a quality argument — worth stating plainly.
+2. **BGE-small is clearly ahead of the lexical and smaller baselines.** 0.701
+   nDCG@10 is 5.3% above BM25 (0.665) and 8.6% above MiniLM (0.645), at 52 ms
+   per query and 703 s of one-off corpus encoding on CPU. This is the sample
+   where the dense advantage is unambiguous.
+3. **The cross-encoder reranker costs a great deal and loses quality here.** It
+   ends at 0.682 nDCG@10 — 2.8% *below* the hybrid ranking it reorders — for
+   roughly 115× the end-to-end query latency (6,928 ms vs 60 ms). On a small,
+   dense-retrieval-friendly corpus the reranker has little to fix and its
+   ordering hurts the top of the list. It is available and off by default; it
+   would need evidence on a larger or noisier corpus to justify shipping on.
+4. **Hybrid raises recall at depth.** Recall@50 goes from 0.933 (dense) to
+   0.944 (hybrid), tied for best with the reranked variant. Fusing lexical and
+   dense signals helps the tail even though the top of the ranking is a wash.
+   For an assistant that needs to *find* the supporting passage, that tail is
+   the part that matters.
+5. **SciBERT is a bad retriever without retrieval training.** 0.130 nDCG@10 is
    80.5% below BM25. A masked-language-model encoder with raw mean pooling has
    never been trained to place queries and passages near each other. This is
    reported rather than hidden: the repo records the negative result so nobody
    repeats the experiment expecting it to work.
-5. **MiniLM is the speed/quality fallback.** 3.0% below BM25 on nDCG@10, but
-   half the encode time and 45% lower query latency than BGE. It is the right
-   choice on very constrained machines.
+6. **MiniLM is the speed/quality fallback.** 3.0% below BM25 on nDCG@10, but it
+   needs 54% less corpus encoding than BGE and answers queries in 31 ms against
+   52 ms — about 40% faster. It is the right choice on very constrained
+   machines.
 
 ### 1.5 Protocol details
 

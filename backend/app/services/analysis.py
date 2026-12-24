@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.logging import get_logger
 from app.db.models import Extraction, GraphEdge, Paper
-from app.extraction.llm import LLMClient, check_citation_markers, llm_enabled
+from app.extraction.llm import LLMClient, llm_enabled
 from app.extraction.paper_analysis import FIELDS
 from app.services.papers import get_paper_or_404, topics_for_papers
 

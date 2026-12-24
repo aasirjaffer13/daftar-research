@@ -92,7 +92,7 @@ Last verified: 2026-12-25.
 - [x] Ranking cache (`--reuse-rankings`) so a 66-minute SciBERT encode does not have to be repeated
 - [x] Results stored as JSON with platform, CPU, RAM, GPU and package versions; Markdown reports generated from those files
 - [x] Experiment Dashboard reading the artefacts, with an explicit empty state when no results exist
-- [x] Real numbers reported in `docs/EVALUATION.md` (BGE-small best at 0.701 nDCG@10 on SciFact; SciBERT at 0.130 reported as the negative result it is)
+- [x] Real numbers reported in `docs/EVALUATION.md` (six systems; Hybrid RRF 0.702 and BGE-small 0.701 nDCG@10 on SciFact, a gap the protocol cannot resolve and does not claim as a win; SciBERT at 0.130 reported as the negative result it is)
 - [~] Limitation-detector improvement (0.000 → 0.941 F1) is **in-sample** — the cue list was written after inspecting the misses. Disclosed inline in the report and the docs.
 
 ## Phase 8 — Finalization
@@ -103,7 +103,7 @@ Last verified: 2026-12-25.
 - [x] Seed script for a populated library (both modes verified)
 - [x] `README.md`, `docs/API.md`, `docs/EVALUATION.md`, `docs/SECURITY.md`
 - [ ] **No automated frontend tests.** Vitest is installed and `npm test` is wired, but no test files have been written. The frontend is verified by typecheck, build and manual rendering only.
-- [ ] **Linting was not run.** `ruff` is not installed in this environment, so the CI lint step is unverified; ESLint is not configured for the frontend.
+- [x] **Lint is clean.** `ruff check app tests` exits 0 across the backend (33 findings fixed: 26 via safe auto-fix, 7 dead-code removals by hand) and was verified locally against the same command CI runs. ESLint is still not configured for the frontend.
 - [ ] **Docker images have never been built or run.** Docker is unavailable on this machine.
 - [ ] **No CUDA code path has been exercised.** Torch here is a CPU build, so GPU batching and float16 paths are written but untested.
 - [ ] No `pip-audit` / `npm audit` dependency scanning.

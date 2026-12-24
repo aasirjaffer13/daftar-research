@@ -26,7 +26,8 @@ from app.schemas.paper import (
     TextImportRequest,
     UrlImportRequest,
 )
-from app.services import ingestion, papers as papers_service
+from app.services import ingestion
+from app.services import papers as papers_service
 
 logger = get_logger(__name__)
 router = APIRouter(tags=["papers"])

@@ -16,7 +16,6 @@ from app.retrieval.bm25 import BM25Index, tokenize
 from app.retrieval.embeddings import HASH_MODEL_NAME, HashEmbedder, embed_texts
 from app.services.metadata_clients import normalize_arxiv_id, normalize_doi
 
-
 # ── Identifier normalisation ─────────────────────────────────────────────────
 
 
@@ -139,7 +138,7 @@ def test_chunk_section_respects_size_and_overlap() -> None:
     assert "Sentence number 1" in chunks[0].text
     assert chunks[1].text.startswith("Sentence number 1")
     assert chunks[1].char_start >= chunks[0].char_start
-    for prev, nxt in zip(chunks, chunks[1:]):
+    for prev, nxt in zip(chunks, chunks[1:], strict=False):
         assert nxt.char_start > prev.char_start
         assert nxt.ordinal == prev.ordinal + 1
 

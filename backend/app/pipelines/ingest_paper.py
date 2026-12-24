@@ -166,7 +166,6 @@ def ingest_document(
         paper.parse_status = "metadata_only"
         paper.parse_error = None
         # still capture authors/topics in the graph
-        paper.paper_authors  # ensure loaded
         db.flush()
         from app.db.models import Author, PaperAuthor
 

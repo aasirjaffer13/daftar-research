@@ -12,7 +12,17 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.logging import get_logger
-from app.db.models import Author, Chunk, CollectionPaper, Embedding, Paper, PaperAuthor, PaperTopic, Section, Topic
+from app.db.models import (
+    Author,
+    Chunk,
+    CollectionPaper,
+    Embedding,
+    Paper,
+    PaperAuthor,
+    PaperTopic,
+    Section,
+    Topic,
+)
 from app.retrieval.bm25 import BM25Index, tokenize
 from app.retrieval.embeddings import active_model_name, embed_texts, get_embedder
 from app.retrieval.rerank import rerank
