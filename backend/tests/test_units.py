@@ -279,7 +279,8 @@ def test_hash_embedder_is_deterministic_and_normalised() -> None:
     np.testing.assert_allclose(a, b)
     np.testing.assert_allclose(np.linalg.norm(a, axis=1), [1.0], atol=1e-5)
     c = emb.encode(["completely different sentence about protein folding"])
-    assert float(a @ c.T) < float(a @ a.T)
+    # Index the scalar explicitly: float() on a (1, 1) array is an error in numpy >= 2.5.
+    assert (a @ c.T)[0, 0] < (a @ a.T)[0, 0]
 
 
 def test_embed_texts_reports_actual_model(monkeypatch: pytest.MonkeyPatch) -> None:
