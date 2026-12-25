@@ -20,6 +20,7 @@ os.environ["DAFTAR_EMBEDDING_BACKEND"] = "hash"
 os.environ["DAFTAR_EMBEDDING_MODEL"] = "BAAI/bge-small-en-v1.5"
 os.environ["DAFTAR_ENABLE_RERANKER"] = "false"
 os.environ["DAFTAR_LLM_PROVIDER"] = "none"
+os.environ["DAFTAR_SEED_TOKEN"] = "test-seed-token"
 os.environ["DAFTAR_EXPERIMENTS_DIR"] = str(Path(__file__).resolve().parents[2] / "experiments")
 
 from fastapi.testclient import TestClient  # noqa: E402

@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_timeout_seconds: float = 60.0
 
+    # One-off library import (POST /admin/seed). Empty disables the route.
+    seed_token: str = ""
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
