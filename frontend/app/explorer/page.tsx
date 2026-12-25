@@ -89,7 +89,7 @@ function ExplorerContent() {
   const allPapers = useAsync(
     (signal) =>
       api
-        .listPapers({ page_size: 300, sort: "recent" }, signal)
+        .listAllPapers({ sort: "newest" }, signal)
         .then((r) => r.items)
         .then(async (items) => {
           const details = await Promise.all(

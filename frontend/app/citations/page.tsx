@@ -30,7 +30,7 @@ function CitationsContent() {
   const [paperId, setPaperId] = React.useState<number | null>(initialId ? Number(initialId) : null);
   const [useExternal, setUseExternal] = React.useState(false);
 
-  const papers = useAsync((signal) => api.listPapers({ page_size: 300, sort: "citations" }, signal), []);
+  const papers = useAsync((signal) => api.listAllPapers({ sort: "citations" }, signal), []);
   const citations = useAsync(
     (signal) =>
       paperId

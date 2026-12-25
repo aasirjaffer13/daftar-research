@@ -20,7 +20,7 @@ const CONFIDENCE_TONE: Record<string, "sage" | "brown" | "rust" | "neutral"> = {
 };
 
 export default function GapsPage() {
-  const papers = useAsync((signal) => api.listPapers({ page_size: 300 }, signal), []);
+  const papers = useAsync((signal) => api.listAllPapers(undefined, signal), []);
   const [scope, setScope] = React.useState<"all" | "selection">("all");
   const [selected, setSelected] = React.useState<Set<number>>(new Set());
 

@@ -48,7 +48,7 @@ function LibraryContent() {
   const [venue, setVenue] = React.useState("");
   const [topic, setTopic] = React.useState("");
   const [hasFulltext, setHasFulltext] = React.useState("");
-  const [sort, setSort] = React.useState("recent");
+  const [sort, setSort] = React.useState("newest");
   const [page, setPage] = React.useState(1);
   const [showFilters, setShowFilters] = React.useState(false);
   const [importOpen, setImportOpen] = React.useState(false);
@@ -164,8 +164,9 @@ function LibraryContent() {
             className="max-w-md flex-1"
           />
           <Select value={sort} onChange={(e) => setSort(e.target.value)} className="w-44">
-            <option value="recent">Recently added</option>
-            <option value="year">Year (newest)</option>
+            <option value="newest">Recently added</option>
+            <option value="oldest">Oldest added</option>
+            <option value="year_desc">Year (newest)</option>
             <option value="year_asc">Year (oldest)</option>
             <option value="citations">Most cited</option>
             <option value="title">Title A–Z</option>

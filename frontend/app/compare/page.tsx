@@ -23,7 +23,7 @@ const VERDICT_TONE: Record<string, "sage" | "brown" | "rust" | "neutral"> = {
 
 export default function ComparePage() {
   const [selected, setSelected] = React.useState<Set<number>>(new Set());
-  const papers = useAsync((signal) => api.listPapers({ page_size: 300, sort: "recent" }, signal), []);
+  const papers = useAsync((signal) => api.listAllPapers({ sort: "newest" }, signal), []);
 
   const compare = useAction(async (): Promise<CompareResponse> => {
     const ids = Array.from(selected);

@@ -31,7 +31,7 @@ function AnalysisContent() {
   const [paperId, setPaperId] = React.useState<number | null>(initialId ? Number(initialId) : null);
   const [tab, setTab] = React.useState<"slots" | "brief">("slots");
 
-  const papers = useAsync((signal) => api.listPapers({ page_size: 300, sort: "recent" }, signal), []);
+  const papers = useAsync((signal) => api.listAllPapers({ sort: "newest" }, signal), []);
   const analysis = useAsync(
     (signal) => (paperId ? api.analysis(paperId, signal) : Promise.reject(new Error("Select a paper"))),
     [paperId]

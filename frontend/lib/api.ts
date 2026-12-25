@@ -142,6 +142,22 @@ export const api = {
   // papers
   listPapers: (params?: PaperListParams, signal?: AbortSignal) =>
     get<PaperListResponse>("/papers", params as Record<string, unknown>, signal),
+  /**
+   * Walks every page of /papers (the API caps page_size at 100) and returns the
+   * full result set. Used by pages that need the whole library in memory.
+   */
+  listAllPapers: async (params?: PaperListParams, signal?: AbortSignal): Promise<PaperListResponse> => {
+    const pageSize = 100;
+    const first = await api.listPapers({ ...params, page: 1, page_size: pageSize }, signal);
+    const pages = Math.ceil(first.total / pageSize);
+    if (pages <= 1) return first;
+    const rest = await Promise.all(
+      Array.from({ length: pages - 1 }, (_, i) =>
+        api.listPapers({ ...params, page: i + 2, page_size: pageSize }, signal)
+      )
+    );
+    return { ...first, items: [first, ...rest].flatMap((r) => r.items), page_size: first.total };
+  },
   getPaper: (id: number, signal?: AbortSignal) => get<PaperDetail>(`/papers/${id}`, undefined, signal),
   updatePaper: (id: number, paperUpdate: PaperUpdate) => patch<PaperDetail>(`/papers/${id}`, paperUpdate),
   deletePaper: (id: number) => request<void>("DELETE", `/papers/${id}`),
