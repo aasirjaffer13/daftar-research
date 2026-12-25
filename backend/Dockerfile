@@ -17,7 +17,7 @@ WORKDIR /app
 
 # libgomp1 is needed by torch; PyMuPDF ships its own wheels.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libgomp1 curl \
+ && apt-get install -y --no-install-recommends libgomp1 curl gosu \
  && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt requirements-optional.txt ./
@@ -36,7 +36,9 @@ COPY app ./app
 RUN mkdir -p /app/data/uploads && \
     useradd --create-home --uid 10001 daftar && \
     chown -R daftar:daftar /app /opt/hf-cache
-USER daftar
+
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 ENV DAFTAR_DATA_DIR=/app/data \
     DAFTAR_DATABASE_URL=sqlite:////app/data/daftar.db \
@@ -50,4 +52,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \
   CMD curl -fsS "http://127.0.0.1:${PORT}/api/v1/health" || exit 1
 
+# Starts as root only to repair volume ownership, then drops to `daftar`.
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
